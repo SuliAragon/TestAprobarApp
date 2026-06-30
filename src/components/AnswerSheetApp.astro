@@ -1,0 +1,1377 @@
+<section class="answer-sheet-app" data-answer-sheet-app>
+	<header class="page-intro">
+		<h1>Hoja de respuestas configurable para test tipo oposicion</h1>
+		<p class="intro-text">
+			Configura cuantas preguntas necesitas, cuantas opciones tiene cada una, marca las casillas
+			por clic y deja visualmente claro lo que esta bien, lo que esta mal y lo que te genera
+			duda. La nota neta se calcula al pulsar el boton de resultado.
+		</p>
+	</header>
+
+	<section class="config-section">
+		<div class="section-title">
+			<p class="eyebrow">Configuracion</p>
+			<h2>Ajusta la hoja antes de empezar</h2>
+		</div>
+
+		<div class="config-layout">
+			<form class="config-form" id="config-form">
+				<label class="field field-wide">
+					<span>Nombre del test</span>
+					<input id="test-name" name="testName" type="text" value="Test TAI" />
+				</label>
+
+				<label class="field">
+					<span>Fecha</span>
+					<input id="exam-date" name="examDate" type="text" value="" placeholder="29/06/2026" />
+				</label>
+
+				<label class="field">
+					<span>Preguntas principales</span>
+					<input id="question-count" name="questionCount" type="number" min="1" max="400" value="80" />
+				</label>
+
+				<label class="field">
+					<span>Preguntas de reserva</span>
+					<input id="reserve-count" name="reserveCount" type="number" min="0" max="40" value="0" />
+				</label>
+
+				<label class="field">
+					<span>Opciones por pregunta</span>
+					<input id="option-count" name="optionCount" type="number" min="2" max="6" value="4" />
+				</label>
+
+				<label class="field">
+					<span>Preguntas por bloque</span>
+					<input
+						id="questions-per-block"
+						name="questionsPerBlock"
+						type="number"
+						min="5"
+						max="40"
+						value="20"
+					/>
+				</label>
+
+				<label class="field">
+					<span>Fallos que restan 1 acierto</span>
+					<input
+						id="wrongs-per-point"
+						name="wrongsPerPoint"
+						type="number"
+						min="1"
+						max="10"
+						step="0.1"
+						value="3"
+					/>
+				</label>
+
+				<div class="field field-wide formula-note">
+					<span>Formula actual</span>
+					<p id="formula-preview">Cada 3 fallos restan 1 acierto.</p>
+				</div>
+
+				<div class="form-actions">
+					<button class="button button-primary" type="submit">Generar hoja</button>
+					<button class="button button-secondary" type="button" id="reset-sheet">Reiniciar marcas</button>
+					<button class="button button-secondary" type="button" id="print-sheet">Imprimir</button>
+				</div>
+			</form>
+
+			<aside class="summary-card" aria-live="polite">
+				<div class="summary-header">
+					<div>
+						<p class="eyebrow">Resultado</p>
+						<h3>Resumen del test</h3>
+					</div>
+					<button class="button button-primary summary-button" type="button" id="calculate-score">
+						Calcular resultado
+					</button>
+				</div>
+
+				<div class="summary-grid">
+					<div class="summary-item">
+						<span>Aciertos</span>
+						<strong id="correct-count">0</strong>
+					</div>
+					<div class="summary-item">
+						<span>Fallos</span>
+						<strong id="wrong-count">0</strong>
+					</div>
+					<div class="summary-item">
+						<span>Dudosas</span>
+						<strong id="doubt-count">0</strong>
+					</div>
+					<div class="summary-item">
+						<span>En blanco</span>
+						<strong id="blank-count">80</strong>
+					</div>
+					<div class="summary-item">
+						<span>Marcadas</span>
+						<strong id="answered-count">0</strong>
+					</div>
+				</div>
+
+				<div class="score-strip">
+					<p class="score-label">Nota neta</p>
+					<strong class="score-value" id="net-score">0.00</strong>
+					<p class="score-formula" id="score-formula">0 aciertos - 0 fallos / 3 = 0.00</p>
+				</div>
+			</aside>
+		</div>
+	</section>
+
+	<section class="sheet-panel">
+		<div class="sheet-paper">
+			<header class="sheet-header">
+				<div class="sheet-heading">
+					<p class="eyebrow">Hoja</p>
+					<h2>Plantilla de respuestas</h2>
+					<p class="sheet-note">Haz clic en una casilla: verde, rojo, duda y vacio.</p>
+				</div>
+
+				<div class="sheet-meta">
+					<div class="meta-line">
+						<span class="meta-label">TEST</span>
+						<span class="meta-value" id="preview-test-name">Test TAI</span>
+					</div>
+					<div class="meta-line">
+						<span class="meta-label">FECHA</span>
+						<span class="meta-value" id="preview-date">-</span>
+					</div>
+					<div class="meta-footer">
+						<div class="score-box">
+							<span>PUNTUACION</span>
+							<strong id="preview-score">0.00</strong>
+						</div>
+					</div>
+				</div>
+			</header>
+
+			<section class="legend">
+				<div class="legend-card is-correct">
+					<span class="legend-dot"></span>
+					<div>
+						<strong>1 clic</strong>
+						<p>Verde · respuesta buena</p>
+					</div>
+				</div>
+				<div class="legend-card is-wrong">
+					<span class="legend-dot"></span>
+					<div>
+						<strong>2 clics</strong>
+						<p>Rojo · respuesta mala</p>
+					</div>
+				</div>
+				<div class="legend-card is-doubt">
+					<span class="legend-dot"></span>
+					<div>
+						<strong>3 clics</strong>
+						<p>Duda · marcar interrogante</p>
+					</div>
+				</div>
+				<div class="legend-card is-blank">
+					<span class="legend-dot"></span>
+					<div>
+						<strong>4 clics</strong>
+						<p>Vacio · vuelve al inicio</p>
+					</div>
+				</div>
+			</section>
+
+			<section class="sheet-section">
+				<div class="sheet-section-heading">
+					<div>
+						<p class="eyebrow">Bloque principal</p>
+						<h2>Preguntas del test</h2>
+					</div>
+					<p class="section-copy" id="main-summary-copy">80 preguntas principales con 4 opciones.</p>
+				</div>
+
+				<div class="question-grid" id="main-grid"></div>
+			</section>
+
+			<section class="sheet-section reserve-section" id="reserve-section" hidden>
+				<div class="sheet-section-heading">
+					<div>
+						<p class="eyebrow">Reserva</p>
+						<h2>Preguntas de reserva</h2>
+					</div>
+					<p class="section-copy" id="reserve-summary-copy">
+						0 preguntas extra para incidencias o anulaciones.
+					</p>
+				</div>
+
+				<div class="question-grid" id="reserve-grid"></div>
+			</section>
+		</div>
+	</section>
+</section>
+
+<script>
+	const OPTION_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+	const CELL_STATES = {
+		empty: 0,
+		correct: 1,
+		wrong: 2,
+		doubt: 3,
+	};
+
+	const app = document.querySelector('[data-answer-sheet-app]');
+
+	if (app instanceof HTMLElement) {
+		const form = app.querySelector('#config-form');
+		const mainGrid = app.querySelector('#main-grid');
+		const reserveGrid = app.querySelector('#reserve-grid');
+		const reserveSection = app.querySelector('#reserve-section');
+		const formulaPreview = app.querySelector('#formula-preview');
+		const mainSummaryCopy = app.querySelector('#main-summary-copy');
+		const reserveSummaryCopy = app.querySelector('#reserve-summary-copy');
+		const previewTestName = app.querySelector('#preview-test-name');
+		const previewDate = app.querySelector('#preview-date');
+		const previewScore = app.querySelector('#preview-score');
+		const correctCount = app.querySelector('#correct-count');
+		const wrongCount = app.querySelector('#wrong-count');
+		const doubtCount = app.querySelector('#doubt-count');
+		const blankCount = app.querySelector('#blank-count');
+		const answeredCount = app.querySelector('#answered-count');
+		const netScore = app.querySelector('#net-score');
+		const scoreFormula = app.querySelector('#score-formula');
+		const calculateButton = app.querySelector('#calculate-score');
+		const resetButton = app.querySelector('#reset-sheet');
+		const printButton = app.querySelector('#print-sheet');
+
+		const state = {
+			config: {
+				testName: 'Test TAI',
+				examDate: '',
+				questionCount: 80,
+				reserveCount: 0,
+				optionCount: 4,
+				questionsPerBlock: 20,
+				wrongsPerPoint: 3,
+			},
+			questions: [],
+		};
+
+		const clampNumber = (value, min, max) => Math.min(max, Math.max(min, value));
+
+		const readConfigFromForm = () => {
+			const formData = new FormData(form);
+			const wrongsPerPointValue = Number(formData.get('wrongsPerPoint')) || 3;
+
+			return {
+				testName: String(formData.get('testName') || 'Test TAI').trim() || 'Test TAI',
+				examDate: String(formData.get('examDate') || '').trim(),
+				questionCount: clampNumber(Number(formData.get('questionCount')) || 80, 1, 400),
+				reserveCount: clampNumber(Number(formData.get('reserveCount')) || 0, 0, 40),
+				optionCount: clampNumber(Number(formData.get('optionCount')) || 4, 2, 6),
+				questionsPerBlock: clampNumber(Number(formData.get('questionsPerBlock')) || 20, 5, 40),
+				wrongsPerPoint: Math.max(0.1, wrongsPerPointValue),
+			};
+		};
+
+		const createQuestion = (id, section, number, optionCount) => ({
+			id,
+			section,
+			number,
+			answers: Array.from({ length: optionCount }, () => CELL_STATES.empty),
+		});
+
+		const createQuestions = (config) => {
+			const mainQuestions = Array.from({ length: config.questionCount }, (_, index) =>
+				createQuestion(`main-${index + 1}`, 'main', index + 1, config.optionCount)
+			);
+
+			const reserveQuestions = Array.from({ length: config.reserveCount }, (_, index) =>
+				createQuestion(`reserve-${index + 1}`, 'reserve', index + 1, config.optionCount)
+			);
+
+			return [...mainQuestions, ...reserveQuestions];
+		};
+
+		const splitIntoChunks = (items, chunkSize) => {
+			const chunks = [];
+
+			for (let index = 0; index < items.length; index += chunkSize) {
+				chunks.push(items.slice(index, index + chunkSize));
+			}
+
+			return chunks;
+		};
+
+		const getMaxColumnsPerRow = (optionCount) => {
+			if (optionCount >= 6) {
+				return 2;
+			}
+
+			if (optionCount === 5) {
+				return 3;
+			}
+
+			return 4;
+		};
+
+		const getOptionLabels = () => OPTION_ALPHABET.slice(0, state.config.optionCount);
+
+		const getQuestionStatus = (question) => {
+			const correct = question.answers.filter((value) => value === CELL_STATES.correct).length;
+			const wrong = question.answers.filter((value) => value === CELL_STATES.wrong).length;
+			const doubt = question.answers.filter((value) => value === CELL_STATES.doubt).length;
+			const marked = question.answers.filter((value) => value !== CELL_STATES.empty).length;
+
+			if (wrong > 0) {
+				return 'wrong';
+			}
+
+			if (correct === 1 && doubt === 0) {
+				return 'correct';
+			}
+
+			if (marked === 0) {
+				return 'blank';
+			}
+
+			return 'doubt';
+		};
+
+		const getCellVisual = (cellState) => {
+			switch (cellState) {
+				case CELL_STATES.correct:
+					return {
+						className: 'is-correct',
+						marker: '✓',
+						palette: '--cell-bg:#dff5e6; --cell-border:#459760; --cell-fg:#21663a;',
+					};
+				case CELL_STATES.wrong:
+					return {
+						className: 'is-wrong',
+						marker: '×',
+						palette: '--cell-bg:#fae3e0; --cell-border:#cf584d; --cell-fg:#a43a31;',
+					};
+				case CELL_STATES.doubt:
+					return {
+						className: 'is-doubt',
+						marker: '?',
+						palette: '--cell-bg:#fcf1d2; --cell-border:#c89a23; --cell-fg:#946814;',
+					};
+				default:
+					return {
+						className: '',
+						marker: '',
+						palette: '--cell-bg:#ffffff; --cell-border:#8f8f8f; --cell-fg:#222222;',
+					};
+			}
+		};
+
+		const renderQuestionRow = (question) => {
+			const optionButtons = getOptionLabels()
+				.map((label, optionIndex) => {
+					const cellState = question.answers[optionIndex];
+					const visual = getCellVisual(cellState);
+
+					return `
+						<button
+							type="button"
+							class="mark-box${visual.className ? ` ${visual.className}` : ''}"
+							style="${visual.palette}"
+							data-action="answer"
+							data-question-id="${question.id}"
+							data-option-index="${optionIndex}"
+							title="Pregunta ${question.number}, opcion ${label}"
+							aria-label="Pregunta ${question.number}, opcion ${label}"
+						>
+							<span class="cell-letter">${label}</span>
+							<span class="cell-marker">${visual.marker}</span>
+						</button>
+					`;
+				})
+				.join('');
+
+			const questionStatus = getQuestionStatus(question);
+
+			return `
+				<div class="question-row question-row--${questionStatus}">
+					<span class="question-number">${question.number}</span>
+					<div class="answer-track">${optionButtons}</div>
+				</div>
+			`;
+		};
+
+		const renderBlock = (questions) => {
+			const optionHeaders = getOptionLabels()
+				.map((label) => `<span class="option-header">${label}</span>`)
+				.join('');
+
+			return `
+				<article class="question-block" style="--option-count: ${state.config.optionCount}">
+					<div class="question-block-head">
+						<span class="question-block-heading" aria-hidden="true"></span>
+						<div class="option-headings">${optionHeaders}</div>
+					</div>
+					<div class="question-block-body">
+						${questions.map(renderQuestionRow).join('')}
+					</div>
+				</article>
+			`;
+		};
+
+		const renderBlockRows = (questionChunks, maxColumnsPerRow) => {
+			const chunkRows = splitIntoChunks(questionChunks, maxColumnsPerRow);
+
+			return chunkRows
+				.map(
+					(rowChunks) => `
+						<div class="question-grid-row">
+							${rowChunks.map(renderBlock).join('')}
+						</div>
+					`
+				)
+				.join('');
+		};
+
+		const computeScore = () => {
+			const mainQuestions = state.questions.filter((question) => question.section === 'main');
+			const statuses = mainQuestions.map(getQuestionStatus);
+			const correct = statuses.filter((value) => value === 'correct').length;
+			const wrong = statuses.filter((value) => value === 'wrong').length;
+			const doubt = statuses.filter((value) => value === 'doubt').length;
+			const blank = statuses.filter((value) => value === 'blank').length;
+			const answered = mainQuestions.filter((question) =>
+				question.answers.some((value) => value !== CELL_STATES.empty)
+			).length;
+			const net = correct - wrong / state.config.wrongsPerPoint;
+
+			return {
+				correct,
+				wrong,
+				doubt,
+				blank,
+				answered,
+				net,
+			};
+		};
+
+		const renderQuestionSections = () => {
+			const mainQuestions = state.questions.filter((question) => question.section === 'main');
+			const reserveQuestions = state.questions.filter((question) => question.section === 'reserve');
+			const mainChunks = splitIntoChunks(mainQuestions, state.config.questionsPerBlock);
+			const reserveChunks = splitIntoChunks(reserveQuestions, state.config.questionsPerBlock);
+			const maxColumnsPerRow = getMaxColumnsPerRow(state.config.optionCount);
+			mainGrid.innerHTML = renderBlockRows(mainChunks, maxColumnsPerRow);
+
+			if (reserveQuestions.length > 0) {
+				reserveSection.hidden = false;
+				reserveGrid.innerHTML = renderBlockRows(reserveChunks, maxColumnsPerRow);
+			} else {
+				reserveSection.hidden = true;
+				reserveGrid.innerHTML = '';
+			}
+		};
+
+		const renderSummary = () => {
+			const totals = computeScore();
+
+			correctCount.textContent = String(totals.correct);
+			wrongCount.textContent = String(totals.wrong);
+			doubtCount.textContent = String(totals.doubt);
+			blankCount.textContent = String(totals.blank);
+			answeredCount.textContent = String(totals.answered);
+			netScore.textContent = totals.net.toFixed(2);
+			scoreFormula.textContent = `${totals.correct} aciertos - ${totals.wrong} fallos / ${state.config.wrongsPerPoint} = ${totals.net.toFixed(2)}`;
+			previewScore.textContent = totals.net.toFixed(2);
+		};
+
+		const renderMeta = () => {
+			previewTestName.textContent = state.config.testName;
+			previewDate.textContent = state.config.examDate || '-';
+			formulaPreview.textContent = `Cada ${state.config.wrongsPerPoint} fallos restan 1 acierto.`;
+			mainSummaryCopy.textContent = `${state.config.questionCount} preguntas principales con ${state.config.optionCount} opciones.`;
+			reserveSummaryCopy.textContent = `${state.config.reserveCount} preguntas extra para incidencias o anulaciones.`;
+		};
+
+		const hasMarks = () =>
+			state.questions.some((question) =>
+				question.answers.some((value) => value !== CELL_STATES.empty)
+			);
+
+		const rebuildSheet = ({ preserveConfig = false } = {}) => {
+			if (!preserveConfig) {
+				state.config = readConfigFromForm();
+			}
+
+			state.questions = createQuestions(state.config);
+			renderMeta();
+			renderQuestionSections();
+			renderSummary();
+		};
+
+		const updateQuestionCell = (questionId, optionIndex) => {
+			const question = state.questions.find((entry) => entry.id === questionId);
+
+			if (!question) {
+				return;
+			}
+
+			const currentState = question.answers[optionIndex];
+			const nextState = (currentState + 1) % 4;
+			question.answers[optionIndex] = nextState;
+
+			renderQuestionSections();
+			renderSummary();
+		};
+
+		app.addEventListener('click', (event) => {
+			const target = event.target;
+
+			if (!(target instanceof HTMLElement)) {
+				return;
+			}
+
+			const answerButton = target.closest('[data-action="answer"]');
+
+			if (answerButton instanceof HTMLElement) {
+				const questionId = answerButton.dataset.questionId;
+				const optionIndex = Number(answerButton.dataset.optionIndex);
+				updateQuestionCell(questionId, optionIndex);
+			}
+		});
+
+		form.addEventListener('input', () => {
+			const nextConfig = readConfigFromForm();
+			formulaPreview.textContent = `Cada ${nextConfig.wrongsPerPoint} fallos restan 1 acierto.`;
+			previewTestName.textContent = nextConfig.testName;
+			previewDate.textContent = nextConfig.examDate || '-';
+		});
+
+		form.addEventListener('submit', (event) => {
+			event.preventDefault();
+
+			if (hasMarks()) {
+				const confirmed = window.confirm(
+					'Si generas una hoja nueva se reiniciaran las respuestas actuales. ¿Quieres continuar?'
+				);
+
+				if (!confirmed) {
+					return;
+				}
+			}
+
+			rebuildSheet();
+		});
+
+		calculateButton.addEventListener('click', () => {
+			renderSummary();
+		});
+
+		resetButton.addEventListener('click', () => {
+			if (!hasMarks()) {
+				rebuildSheet({ preserveConfig: true });
+				return;
+			}
+
+			const confirmed = window.confirm(
+				'Se borraran todas las marcas y la correccion actual. ¿Quieres reiniciar la hoja?'
+			);
+
+			if (confirmed) {
+				rebuildSheet({ preserveConfig: true });
+			}
+		});
+
+		printButton.addEventListener('click', () => {
+			window.print();
+		});
+
+		rebuildSheet({ preserveConfig: true });
+	}
+</script>
+
+<style>
+	.answer-sheet-app {
+		max-width: 1400px;
+		margin: 0 auto;
+		padding: 40px 20px 64px;
+	}
+
+	.page-intro {
+		max-width: 920px;
+		margin: 0 auto 28px;
+		text-align: center;
+	}
+
+	.eyebrow {
+		margin: 0 0 8px;
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: #8a5a36;
+	}
+
+	h1,
+	h2,
+	h3 {
+		margin: 0;
+		font-family: 'Avenir Next', 'Helvetica Neue', sans-serif;
+		letter-spacing: -0.03em;
+		color: #171717;
+	}
+
+	h1 {
+		font-size: clamp(2rem, 4vw, 3.2rem);
+		font-weight: 800;
+		line-height: 1.05;
+	}
+
+	h2 {
+		font-size: clamp(1.4rem, 2vw, 2rem);
+		font-weight: 750;
+	}
+
+	h3 {
+		font-size: 1.1rem;
+		font-weight: 700;
+	}
+
+	.intro-text,
+	.section-copy,
+	.sheet-note,
+	.score-formula,
+	.legend-card p,
+	.formula-note p {
+		margin: 0;
+		line-height: 1.65;
+		color: #5b5b5b;
+	}
+
+	.config-section,
+	.sheet-paper {
+		background: #ffffff;
+		border: 1px solid #e9e2d9;
+		border-radius: 24px;
+		box-shadow: 0 16px 40px rgba(26, 26, 26, 0.05);
+	}
+
+	.config-section {
+		padding: 28px;
+	}
+
+	.section-title {
+		display: grid;
+		gap: 6px;
+		margin-bottom: 22px;
+	}
+
+	.config-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1.7fr) minmax(300px, 0.9fr);
+		gap: 22px;
+		align-items: start;
+	}
+
+	.config-form {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 14px;
+	}
+
+	.field {
+		display: grid;
+		gap: 8px;
+	}
+
+	.field-wide,
+	.formula-note,
+	.form-actions {
+		grid-column: 1 / -1;
+	}
+
+	.field span {
+		font-size: 0.88rem;
+		font-weight: 650;
+		color: #2f2f2f;
+	}
+
+	.field input {
+		width: 100%;
+		border: 1px solid #d8d6d1;
+		border-radius: 14px;
+		padding: 13px 14px;
+		background: #fcfcfb;
+		color: #111111;
+		transition:
+			border-color 160ms ease,
+			box-shadow 160ms ease,
+			background-color 160ms ease;
+	}
+
+	.field input:focus {
+		outline: none;
+		border-color: #d07b46;
+		box-shadow: 0 0 0 3px rgba(208, 123, 70, 0.14);
+		background: #ffffff;
+	}
+
+	.formula-note {
+		padding: 14px 16px;
+		border-radius: 16px;
+		background: #faf6f1;
+		border: 1px solid #efe6da;
+	}
+
+	.form-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-top: 4px;
+	}
+
+	.button {
+		border: 1px solid transparent;
+		border-radius: 999px;
+		padding: 12px 18px;
+		font-weight: 650;
+		cursor: pointer;
+		transition:
+			transform 160ms ease,
+			background-color 160ms ease,
+			border-color 160ms ease,
+			box-shadow 160ms ease;
+	}
+
+	.button:hover {
+		transform: translateY(-1px);
+	}
+
+	.button-primary {
+		background: #d67d45;
+		color: #ffffff;
+		box-shadow: 0 10px 20px rgba(214, 125, 69, 0.18);
+	}
+
+	.button-secondary {
+		background: #ffffff;
+		color: #232323;
+		border-color: #dbd7d1;
+	}
+
+	.summary-card {
+		display: grid;
+		gap: 18px;
+		padding: 22px;
+		border-radius: 20px;
+		background: #f8f8f7;
+		border: 1px solid #e7e3dd;
+	}
+
+	.summary-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+	}
+
+	.summary-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+		gap: 12px;
+	}
+
+	.summary-item {
+		padding: 14px;
+		border-radius: 16px;
+		background: #ffffff;
+		border: 1px solid #ece8e2;
+	}
+
+	.summary-item span {
+		display: block;
+		margin-bottom: 6px;
+		font-size: 0.82rem;
+		color: #6a6a6a;
+	}
+
+	.summary-item strong {
+		font-size: 1.5rem;
+		color: #121212;
+	}
+
+	.score-strip {
+		display: grid;
+		gap: 6px;
+		padding: 16px;
+		border-radius: 16px;
+		background: #fffaf5;
+		border: 1px solid #efe3d6;
+	}
+
+	.score-label {
+		margin: 0;
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: #8a5a36;
+	}
+
+	.score-value {
+		font-size: 2.2rem;
+		font-weight: 800;
+		color: #111111;
+	}
+
+	.sheet-panel {
+		margin-top: 24px;
+	}
+
+	.sheet-paper {
+		padding: 28px;
+	}
+
+	.sheet-header {
+		display: grid;
+		grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1fr);
+		gap: 24px;
+		align-items: end;
+		padding-bottom: 20px;
+		border-bottom: 1px solid #ede8e1;
+	}
+
+	.sheet-heading {
+		display: grid;
+		gap: 6px;
+	}
+
+	.sheet-meta {
+		display: grid;
+		gap: 12px;
+	}
+
+	.meta-line {
+		display: grid;
+		grid-template-columns: 92px minmax(0, 1fr);
+		gap: 14px;
+		align-items: center;
+	}
+
+	.meta-label {
+		font-size: 0.82rem;
+		font-weight: 750;
+		letter-spacing: 0.1em;
+		color: #6a6a6a;
+	}
+
+	.meta-value {
+		display: inline-flex;
+		align-items: center;
+		min-height: 34px;
+		padding-bottom: 6px;
+		border-bottom: 2px solid #222222;
+		color: #151515;
+	}
+
+	.meta-footer {
+		display: flex;
+		justify-content: flex-start;
+	}
+
+	.score-box {
+		display: inline-flex;
+		align-items: stretch;
+		border: 2px solid #242424;
+	}
+
+	.score-box span,
+	.score-box strong {
+		padding: 10px 14px;
+		font-weight: 750;
+	}
+
+	.score-box span {
+		background: #ffffff;
+	}
+
+	.score-box strong {
+		min-width: 98px;
+		text-align: center;
+		background: #f4dfcf;
+	}
+
+	.legend {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 12px;
+		padding: 20px 0 10px;
+	}
+
+	.legend-card {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 14px 16px;
+		border-radius: 18px;
+		border: 1px solid #ebe7e1;
+		background: #fafaf9;
+	}
+
+	.legend-card strong {
+		display: block;
+		margin-bottom: 2px;
+		font-size: 0.92rem;
+		color: #1b1b1b;
+	}
+
+	.legend-dot {
+		width: 12px;
+		height: 12px;
+		border-radius: 50%;
+		flex: 0 0 auto;
+	}
+
+	.legend-card.is-correct .legend-dot {
+		background: #4f9d69;
+	}
+
+	.legend-card.is-wrong .legend-dot {
+		background: #d15d52;
+	}
+
+	.legend-card.is-doubt .legend-dot {
+		background: #d3a434;
+	}
+
+	.legend-card.is-blank .legend-dot {
+		background: #8b8b8b;
+	}
+
+	.sheet-section + .sheet-section {
+		margin-top: 30px;
+	}
+
+	.sheet-section-heading {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		justify-content: space-between;
+		gap: 12px;
+		margin-bottom: 16px;
+	}
+
+	.question-grid {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	.question-grid-row {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+		gap: 16px;
+		align-items: start;
+	}
+
+	.question-block {
+		--number-col-width: 34px;
+		--answer-box-size: 42px;
+		--answer-gap: 10px;
+		border: 1px solid #e8e2da;
+		border-radius: 20px;
+		overflow: hidden;
+		background: #fcfcfb;
+	}
+
+	.question-block-head,
+	.question-row {
+		display: grid;
+		grid-template-columns: var(--number-col-width) minmax(0, 1fr);
+		column-gap: 12px;
+		align-items: center;
+	}
+
+	.question-block-head {
+		padding: 8px 14px 10px;
+		background: #f7f4ef;
+		border-bottom: 1px solid #ece6de;
+	}
+
+	.question-block-heading,
+	.option-header {
+		font-size: 0.82rem;
+		font-weight: 700;
+		color: #6a6a6a;
+		text-align: center;
+	}
+
+	.option-headings,
+	.answer-track {
+		display: grid;
+		grid-template-columns: repeat(var(--option-count, 4), var(--answer-box-size));
+		gap: var(--answer-gap);
+		justify-content: start;
+	}
+
+	.option-header {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--answer-box-size);
+		height: 22px;
+	}
+
+	.question-block-body {
+		padding: 10px 14px 14px;
+	}
+
+	.question-row {
+		padding: 6px 0;
+		border-radius: 12px;
+	}
+
+	.question-number {
+		display: inline-flex;
+		align-items: center;
+		justify-content: flex-start;
+		width: var(--number-col-width);
+		height: var(--answer-box-size);
+		padding-left: 2px;
+		background: transparent;
+		color: #2a221c;
+		font-weight: 700;
+		font-size: 1.25rem;
+	}
+
+	.question-row--correct .question-number {
+		color: #2e7140;
+	}
+
+	.question-row--wrong .question-number {
+		color: #b64f45;
+	}
+
+	.question-row--doubt .question-number {
+		color: #9a6c16;
+	}
+
+	.mark-box {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--answer-box-size);
+		height: var(--answer-box-size);
+		border: 2px solid #2e2e2e;
+		border-radius: 10px;
+		background: #ffffff;
+		cursor: pointer;
+		transition:
+			transform 140ms ease,
+			background-color 140ms ease,
+			border-color 140ms ease,
+			box-shadow 140ms ease;
+	}
+
+	.mark-box:hover {
+		transform: translateY(-1px);
+	}
+
+	.cell-letter {
+		position: absolute;
+		left: 7px;
+		top: 50%;
+		transform: translateY(-50%);
+		font-size: 0.84rem;
+		font-weight: 700;
+		color: #434343;
+	}
+
+	.cell-marker {
+		position: absolute;
+		right: 7px;
+		top: 50%;
+		transform: translateY(-50%);
+		font-size: 1rem;
+		font-weight: 800;
+		line-height: 1;
+		color: #171717;
+	}
+
+	.mark-box.is-correct {
+		background: #dff5e6;
+		border-color: #459760;
+		box-shadow: inset 0 0 0 1px rgba(69, 151, 96, 0.16);
+	}
+
+	.mark-box.is-correct .cell-letter,
+	.mark-box.is-correct .cell-marker {
+		color: #21663a;
+	}
+
+	.mark-box.is-wrong {
+		background: #fae3e0;
+		border-color: #cf584d;
+		box-shadow: inset 0 0 0 1px rgba(207, 88, 77, 0.14);
+	}
+
+	.mark-box.is-wrong .cell-letter,
+	.mark-box.is-wrong .cell-marker {
+		color: #a43a31;
+	}
+
+	.mark-box.is-doubt {
+		background: #fcf1d2;
+		border-color: #c89a23;
+		box-shadow: inset 0 0 0 1px rgba(200, 154, 35, 0.14);
+	}
+
+	.mark-box.is-doubt .cell-letter,
+	.mark-box.is-doubt .cell-marker {
+		color: #946814;
+	}
+
+	@media (max-width: 1280px) {
+		.question-grid-row {
+			grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+		}
+	}
+
+	@media (max-width: 1120px) {
+		.config-layout,
+		.sheet-header {
+			grid-template-columns: 1fr;
+		}
+
+		.config-form {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.legend {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 780px) {
+		.answer-sheet-app {
+			padding-inline: 14px;
+		}
+
+		.config-section,
+		.sheet-paper {
+			padding: 18px;
+		}
+
+		.config-form,
+		.legend,
+		.summary-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.question-grid-row {
+			grid-template-columns: 1fr;
+		}
+
+		.option-headings,
+		.answer-track {
+			gap: 8px;
+			grid-template-columns: repeat(var(--option-count, 4), 38px);
+		}
+
+		.question-block {
+			--number-col-width: 28px;
+			--answer-box-size: 38px;
+			--answer-gap: 8px;
+		}
+
+		.mark-box {
+			width: 38px;
+			height: 38px;
+		}
+	}
+
+	@media print {
+		:global(body) {
+			background: #ffffff;
+		}
+
+		.page-intro,
+		.config-section {
+			display: none;
+		}
+
+		.answer-sheet-app,
+		.sheet-paper {
+			padding: 0;
+			box-shadow: none;
+			border: 0;
+		}
+	}
+</style>
+
+<style is:global>
+	.answer-sheet-app .question-grid {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	.answer-sheet-app .question-grid-row {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+		gap: 16px;
+		align-items: start;
+	}
+
+	.answer-sheet-app .question-block {
+		--number-col-width: 34px;
+		--answer-box-size: 42px;
+		--answer-gap: 10px;
+		border: 1px solid #e8e2da;
+		border-radius: 20px;
+		overflow: hidden;
+		background: #fcfcfb;
+	}
+
+	.answer-sheet-app .question-block-head,
+	.answer-sheet-app .question-row {
+		display: grid;
+		grid-template-columns: var(--number-col-width) minmax(0, 1fr);
+		column-gap: 12px;
+		align-items: center;
+	}
+
+	.answer-sheet-app .question-block-head {
+		padding: 8px 14px 10px;
+		background: #f7f4ef;
+		border-bottom: 1px solid #ece6de;
+	}
+
+	.answer-sheet-app .question-block-heading,
+	.answer-sheet-app .option-header {
+		font-size: 0.82rem;
+		font-weight: 700;
+		line-height: 1;
+		color: #6a6a6a;
+		text-align: center;
+	}
+
+	.answer-sheet-app .option-headings,
+	.answer-sheet-app .answer-track {
+		display: grid;
+		grid-template-columns: repeat(var(--option-count, 4), var(--answer-box-size));
+		gap: var(--answer-gap);
+		justify-content: start;
+		align-items: center;
+	}
+
+	.answer-sheet-app .option-header {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--answer-box-size);
+		height: 22px;
+	}
+
+	.answer-sheet-app .question-block-body {
+		padding: 10px 14px 14px;
+	}
+
+	.answer-sheet-app .question-row {
+		padding: 6px 0;
+		border-radius: 12px;
+	}
+
+	.answer-sheet-app .question-number {
+		display: inline-flex;
+		align-items: center;
+		justify-content: flex-start;
+		width: var(--number-col-width);
+		height: var(--answer-box-size);
+		padding-left: 2px;
+		background: transparent;
+		color: #2a221c;
+		font-weight: 700;
+		font-size: 1.25rem;
+		line-height: 1;
+	}
+
+	.answer-sheet-app .question-row--correct .question-number {
+		color: #2e7140;
+	}
+
+	.answer-sheet-app .question-row--wrong .question-number {
+		color: #b64f45;
+	}
+
+	.answer-sheet-app .question-row--doubt .question-number {
+		color: #9a6c16;
+	}
+
+	.answer-sheet-app .mark-box {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--answer-box-size);
+		height: var(--answer-box-size);
+		margin: 0;
+		padding: 0;
+		border: 2px solid var(--cell-border, #8f8f8f);
+		border-radius: 10px;
+		background: var(--cell-bg, #ffffff);
+		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+		cursor: pointer;
+		appearance: none;
+		-webkit-appearance: none;
+		transition:
+			transform 140ms ease,
+			background-color 140ms ease,
+			border-color 140ms ease,
+			box-shadow 140ms ease;
+	}
+
+	.answer-sheet-app .mark-box:hover {
+		transform: translateY(-1px);
+	}
+
+	.answer-sheet-app .cell-letter {
+		position: absolute;
+		left: 7px;
+		top: 50%;
+		transform: translateY(-50%);
+		font-size: 0.84rem;
+		font-weight: 700;
+		line-height: 1;
+		color: var(--cell-fg, #222222);
+	}
+
+	.answer-sheet-app .cell-marker {
+		position: absolute;
+		right: 7px;
+		top: 50%;
+		transform: translateY(-50%);
+		font-size: 1rem;
+		font-weight: 800;
+		line-height: 1;
+		color: var(--cell-fg, #222222);
+	}
+
+	@media (max-width: 1280px) {
+		.answer-sheet-app .question-grid-row {
+			grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+		}
+	}
+
+	@media (max-width: 780px) {
+		.answer-sheet-app .question-grid-row {
+			grid-template-columns: 1fr;
+		}
+
+		.answer-sheet-app .question-block {
+			--number-col-width: 28px;
+			--answer-box-size: 38px;
+			--answer-gap: 8px;
+		}
+	}
+</style>
